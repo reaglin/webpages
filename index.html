@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ron Eaglin's HTML Documents</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        .tool-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+    <!-- Header Section -->
+    <header class="bg-indigo-700 text-white py-12 px-6 shadow-md">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex items-center gap-4 mb-2">
+                <i class="fas fa-folder-open text-3xl"></i>
+                <h1 class="text-3xl md:text-4xl font-bold tracking-tight">Ron Eaglin's HTML Documents</h1>
+            </div>
+            <p class="text-indigo-100 text-lg max-w-2xl">
+                A personal repository of functional web-based tools and interactive JavaScript applications designed for daily productivity and specific tasks.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto py-10 px-6">
+        
+        <!-- Search/Filter Placeholder -->
+        <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <h2 class="text-xl font-semibold text-slate-700">Project Directory</h2>
+            <div class="relative w-full md:w-64">
+                <i class="fas fa-search absolute left-3 top-1/2 -transform -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="searchInput" placeholder="Search tools..." 
+                    class="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+            </div>
+        </div>
+
+        <!-- Grid of Links -->
+        <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- Tool Item 1: Placeholder/Example -->
+            <a href="example-tool.html" class="tool-card block p-6 bg-white rounded-xl border border-slate-200 shadow-sm group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                        <i class="fas fa-calculator text-xl"></i>
+                    </div>
+                    <span class="text-xs font-medium px-2 py-1 bg-slate-100 text-slate-500 rounded uppercase tracking-wider">JavaScript</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-2">Unit Converter</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    A quick-access utility to convert between scientific units including energy, pressure, and mass.
+                </p>
+                <div class="mt-4 flex items-center text-xs text-indigo-600 font-semibold uppercase tracking-wider">
+                    Open Tool <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            <!-- Tool Item 2: Placeholder/Example -->
+            <a href="data-processor.html" class="tool-card block p-6 bg-white rounded-xl border border-slate-200 shadow-sm group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                        <i class="fas fa-table text-xl"></i>
+                    </div>
+                    <span class="text-xs font-medium px-2 py-1 bg-slate-100 text-slate-500 rounded uppercase tracking-wider">Utilities</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-2">CSV Formatter</h3>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    Paste raw text or CSV data to clean, filter, and export into structured JSON or formatted tables.
+                </p>
+                <div class="mt-4 flex items-center text-xs text-indigo-600 font-semibold uppercase tracking-wider">
+                    Open Tool <i class="fas fa-arrow-right ml-2"></i>
+                </div>
+            </a>
+
+            <!-- Add new tools here using the same structure above -->
+
+        </div>
+
+        <!-- Empty State (Hidden by default) -->
+        <div id="emptyState" class="hidden text-center py-20">
+            <i class="fas fa-search text-slate-300 text-5xl mb-4"></i>
+            <p class="text-slate-500">No tools found matching your search.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-10 text-center border-t border-slate-200 text-slate-500 text-sm">
+        <p>© <span id="year"></span> Ron Eaglin • Hosted on GitHub Pages</p>
+    </footer>
+
+    <script>
+        // Set current year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Simple Search Logic
+        const searchInput = document.getElementById('searchInput');
+        const toolsGrid = document.getElementById('toolsGrid');
+        const emptyState = document.getElementById('emptyState');
+        const cards = document.querySelectorAll('.tool-card');
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            let hasResults = false;
+
+            cards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const desc = card.querySelector('p').textContent.toLowerCase();
+                
+                if (title.includes(term) || desc.includes(term)) {
+                    card.style.display = 'block';
+                    hasResults = true;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            if (hasResults) {
+                toolsGrid.style.display = 'grid';
+                emptyState.classList.add('hidden');
+            } else {
+                toolsGrid.style.display = 'none';
+                emptyState.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
