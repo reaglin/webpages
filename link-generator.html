@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Snippet Generator | Ron Eaglin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 min-h-screen font-sans">
+
+    <div class="max-w-4xl mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <header class="mb-8">
+            <a href="index.html" class="text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-2 mb-2">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <h1 class="text-3xl font-bold text-slate-900">Link Snippet Generator</h1>
+            <p class="text-slate-500 text-sm">Create formatted code blocks to add new tools to your index.html file.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Input Form -->
+            <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-edit text-indigo-500"></i> Tool Details
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tool Title</label>
+                        <input type="text" id="toolTitle" placeholder="e.g., Unit Converter" 
+                            class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">File Name (.html)</label>
+                        <input type="text" id="fileName" placeholder="e.g., unit-converter.html" 
+                            class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Category</label>
+                            <input type="text" id="category" placeholder="e.g., JavaScript" 
+                                class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Icon (FontAwesome)</label>
+                            <input type="text" id="iconClass" placeholder="fa-calculator" 
+                                class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Description</label>
+                        <textarea id="description" rows="3" placeholder="Briefly describe what this tool does..." 
+                            class="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live Preview -->
+            <section>
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-eye text-indigo-500"></i> Preview
+                </h2>
+                <div id="previewContainer" class="bg-slate-100 p-8 rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center min-h-[250px]">
+                    <!-- Card preview injected here -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Output Code -->
+        <section class="mt-8 bg-slate-900 rounded-2xl shadow-xl overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-3 bg-slate-800 border-b border-slate-700">
+                <span class="text-slate-400 text-xs font-mono">Generated HTML Snippet</span>
+                <button onclick="copyToClipboard()" class="text-indigo-400 hover:text-indigo-300 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                    <i class="fas fa-copy"></i> Copy Code
+                </button>
+            </div>
+            <pre class="p-6 overflow-x-auto"><code id="codeOutput" class="text-indigo-300 text-sm font-mono"></code></pre>
+        </section>
+
+        <!-- Instructions -->
+        <section class="mt-8 p-6 bg-indigo-50 rounded-2xl border border-indigo-100">
+            <h3 class="text-indigo-900 font-bold mb-2 flex items-center gap-2">
+                <i class="fas fa-info-circle"></i> Deployment Instructions
+            </h3>
+            <ol class="list-decimal ml-5 text-indigo-800 text-sm space-y-2">
+                <li>Open your <strong>index.html</strong> file in your text editor.</li>
+                <li>Locate the <code>&lt;div id="toolsGrid" ...&gt;</code> element.</li>
+                <li>Paste the generated code snippet inside that div, after the last existing link.</li>
+                <li>
+                    <strong>Note on Rows:</strong> The index page uses a <em>CSS Grid</em> layout. 
+                    It automatically wraps to a new row after 3 items on desktop screens (using <code>lg:grid-cols-3</code>). 
+                    You do not need to create new row containers manually!
+                </li>
+            </ol>
+        </section>
+    </div>
+
+    <script>
+        const inputs = ['toolTitle', 'fileName', 'category', 'iconClass', 'description'];
+        
+        function updateAll() {
+            const data = {
+                title: document.getElementById('toolTitle').value || 'New Tool',
+                file: document.getElementById('fileName').value || 'page.html',
+                cat: document.getElementById('category').value || 'Utility',
+                icon: document.getElementById('iconClass').value || 'fa-external-link-alt',
+                desc: document.getElementById('description').value || 'Tool description goes here.'
+            };
+
+            const snippet = `<!-- Tool: ${data.title} -->
+<a href="${data.file}" class="tool-card block p-6 bg-white rounded-xl border border-slate-200 shadow-sm group">
+    <div class="flex items-start justify-between mb-4">
+        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+            <i class="fas ${data.icon} text-xl"></i>
+        </div>
+        <span class="text-xs font-medium px-2 py-1 bg-slate-100 text-slate-500 rounded uppercase tracking-wider">${data.cat}</span>
+    </div>
+    <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-2">${data.title}</h3>
+    <p class="text-slate-600 text-sm leading-relaxed">${data.desc}</p>
+    <div class="mt-4 flex items-center text-xs text-indigo-600 font-semibold uppercase tracking-wider">
+        Open Tool <i class="fas fa-arrow-right ml-2"></i>
+    </div>
+</a>`;
+
+            document.getElementById('codeOutput').textContent = snippet;
+            document.getElementById('previewContainer').innerHTML = snippet;
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('codeOutput').textContent;
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            // Visual feedback
+            const btn = event.currentTarget;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => btn.innerHTML = originalText, 2000);
+        }
+
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('input', updateAll);
+        });
+
+        // Initial run
+        updateAll();
+    </script>
+</body>
+</html>
