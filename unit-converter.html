@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Unit Converter | Ron Eaglin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .category-btn.active {
+            background-color: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.4);
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans">
+
+    <div class="max-w-6xl mx-auto p-4 md:p-8">
+        <!-- Header -->
+        <header class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <a href="index.html" class="text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-2 mb-2">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <h1 class="text-3xl font-bold text-slate-900">Unit Converter</h1>
+                <p class="text-slate-500 text-sm">Select a category and enter a value to see real-time conversions.</p>
+            </div>
+            <div class="bg-white p-2 rounded-lg shadow-sm border border-slate-200 text-xs text-slate-400">
+                <i class="fas fa-info-circle mr-1"></i> Values update as you type
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            
+            <!-- Sidebar: Categories -->
+            <aside class="md:col-span-1 space-y-2" id="categorySidebar">
+                <!-- Categories will be injected here -->
+            </aside>
+
+            <!-- Main Panel: Units -->
+            <main class="md:col-span-3">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                        <h2 id="activeCategoryName" class="font-bold text-slate-700 uppercase tracking-wider text-sm">Select a Category</h2>
+                        <button onclick="resetValues()" class="text-xs bg-white border border-slate-300 px-3 py-1 rounded hover:bg-slate-100 transition-colors">
+                            <i class="fas fa-undo mr-1"></i> Reset
+                        </button>
+                    </div>
+                    
+                    <div id="unitGrid" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Units will be injected here -->
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Structure ---
+        const unitData = {
+            length: {
+                name: "Length",
+                icon: "fa-ruler",
+                baseUnit: "meter",
+                units: {
+                    millimeter: { label: "Millimeters (mm)", factor: 0.001 },
+                    centimeter: { label: "Centimeters (cm)", factor: 0.01 },
+                    meter: { label: "Meters (m)", factor: 1 },
+                    kilometer: { label: "Kilometers (km)", factor: 1000 },
+                    inch: { label: "Inches (in)", factor: 0.0254 },
+                    foot: { label: "Feet (ft)", factor: 0.3048 },
+                    yard: { label: "Yards (yd)", factor: 0.9144 },
+                    mile: { label: "Miles (mi)", factor: 1609.34 }
+                }
+            },
+            mass: {
+                name: "Mass / Weight",
+                icon: "fa-weight-hanging",
+                baseUnit: "gram",
+                units: {
+                    milligram: { label: "Milligrams (mg)", factor: 0.001 },
+                    gram: { label: "Grams (g)", factor: 1 },
+                    kilogram: { label: "Kilograms (kg)", factor: 1000 },
+                    ounce: { label: "Ounces (oz)", factor: 28.3495 },
+                    pound: { label: "Pounds (lb)", factor: 453.592 },
+                    stone: { label: "Stones (st)", factor: 6350.29 }
+                }
+            },
+            temperature: {
+                name: "Temperature",
+                icon: "fa-thermometer-half",
+                baseUnit: "celsius",
+                special: true, // Requires formula instead of simple factor
+                units: {
+                    celsius: { label: "Celsius (°C)" },
+                    fahrenheit: { label: "Fahrenheit (°F)" },
+                    kelvin: { label: "Kelvin (K)" }
+                }
+            },
+            volume: {
+                name: "Volume",
+                icon: "fa-flask",
+                baseUnit: "liter",
+                units: {
+                    milliliter: { label: "Milliliters (ml)", factor: 0.001 },
+                    liter: { label: "Liters (L)", factor: 1 },
+                    cubic_meter: { label: "Cubic Meters (m³)", factor: 1000 },
+                    teaspoon: { label: "Teaspoons (tsp)", factor: 0.00492892 },
+                    tablespoon: { label: "Tablespoons (tbsp)", factor: 0.0147868 },
+                    cup: { label: "Cups", factor: 0.24 },
+                    pint: { label: "Pints", factor: 0.473176 },
+                    quart: { label: "Quarts", factor: 0.946353 },
+                    gallon: { label: "Gallons", factor: 3.78541 }
+                }
+            },
+            time: {
+                name: "Time",
+                icon: "fa-clock",
+                baseUnit: "second",
+                units: {
+                    millisecond: { label: "Milliseconds", factor: 0.001 },
+                    second: { label: "Seconds", factor: 1 },
+                    minute: { label: "Minutes", factor: 60 },
+                    hour: { label: "Hours", factor: 3600 },
+                    day: { label: "Days", factor: 86400 },
+                    week: { label: "Weeks", factor: 604800 },
+                    month: { label: "Months (avg)", factor: 2629800 },
+                    year: { label: "Years", factor: 31557600 }
+                }
+            }
+        };
+
+        let currentCategory = 'length';
+
+        // --- Core Logic ---
+
+        function renderSidebar() {
+            const sidebar = document.getElementById('categorySidebar');
+            sidebar.innerHTML = '';
+            
+            Object.keys(unitData).forEach(key => {
+                const cat = unitData[key];
+                const btn = document.createElement('button');
+                btn.className = `category-btn w-full flex items-center gap-3 p-4 rounded-xl text-left transition-all hover:bg-slate-200 border border-transparent font-medium ${currentCategory === key ? 'active' : 'bg-white shadow-sm border-slate-200 text-slate-600'}`;
+                btn.innerHTML = `<i class="fas ${cat.icon} w-5"></i> <span>${cat.name}</span>`;
+                btn.onclick = () => switchCategory(key);
+                sidebar.appendChild(btn);
+            });
+        }
+
+        function switchCategory(key) {
+            currentCategory = key;
+            renderSidebar();
+            renderUnitGrid();
+            document.getElementById('activeCategoryName').textContent = unitData[key].name;
+        }
+
+        function renderUnitGrid() {
+            const grid = document.getElementById('unitGrid');
+            grid.innerHTML = '';
+            const category = unitData[currentCategory];
+
+            Object.keys(category.units).forEach(unitKey => {
+                const unit = category.units[unitKey];
+                
+                const card = document.createElement('div');
+                card.className = "flex flex-col gap-1 p-3 bg-white border border-slate-200 rounded-lg focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500 transition-all shadow-sm";
+                
+                card.innerHTML = `
+                    <label class="text-xs font-semibold text-slate-500 flex justify-between">
+                        ${unit.label}
+                    </label>
+                    <input type="number" 
+                        data-unit="${unitKey}"
+                        step="any"
+                        placeholder="0"
+                        class="unit-input w-full text-lg font-mono outline-none bg-transparent"
+                        oninput="handleInput(this)">
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function handleInput(input) {
+            const value = parseFloat(input.value);
+            const sourceUnit = input.dataset.unit;
+            const category = unitData[currentCategory];
+            
+            if (isNaN(value)) {
+                clearAllInputsExcept(sourceUnit);
+                return;
+            }
+
+            let baseValue;
+
+            // Step 1: Convert input to base unit
+            if (category.special) {
+                // Temperature logic
+                if (sourceUnit === 'celsius') baseValue = value;
+                else if (sourceUnit === 'fahrenheit') baseValue = (value - 32) * 5/9;
+                else if (sourceUnit === 'kelvin') baseValue = value - 273.15;
+            } else {
+                baseValue = value * category.units[sourceUnit].factor;
+            }
+
+            // Step 2: Update all other inputs
+            const inputs = document.querySelectorAll('.unit-input');
+            inputs.forEach(inp => {
+                if (inp.dataset.unit === sourceUnit) return;
+
+                const targetUnit = inp.dataset.unit;
+                let convertedValue;
+
+                if (category.special) {
+                    // Temperature logic back to target
+                    if (targetUnit === 'celsius') convertedValue = baseValue;
+                    else if (targetUnit === 'fahrenheit') convertedValue = (baseValue * 9/5) + 32;
+                    else if (targetUnit === 'kelvin') convertedValue = baseValue + 273.15;
+                } else {
+                    convertedValue = baseValue / category.units[targetUnit].factor;
+                }
+
+                // Precision handling (up to 6 decimal places, remove trailing zeros)
+                inp.value = Number(convertedValue.toFixed(8));
+            });
+        }
+
+        function clearAllInputsExcept(except) {
+            const inputs = document.querySelectorAll('.unit-input');
+            inputs.forEach(inp => {
+                if (inp.dataset.unit !== except) inp.value = '';
+            });
+        }
+
+        function resetValues() {
+            const inputs = document.querySelectorAll('.unit-input');
+            inputs.forEach(inp => inp.value = '');
+        }
+
+        // Initialize
+        window.onload = () => {
+            switchCategory('length');
+        };
+    </script>
+</body>
+</html>
